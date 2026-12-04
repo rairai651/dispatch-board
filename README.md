@@ -1,73 +1,80 @@
-# YSSE Main Portal (React + Tailwind CSS)
+# YSSE Main Portal (React + Tailwind CSS + REST API)
 
-A responsive multi-page website for the future YSSE Main Portal, built as the Week 8 internship assignment. It upgrades the Week 7 React Router portal by replacing the hand-written CSS with Tailwind CSS utility classes, keeping all the existing routing, search, filtering and form functionality.
+A responsive, data-driven multi-page website for the future YSSE Main Portal, upgraded for the **Week 9 internship assignment**. Building upon the Week 8 React Router and Tailwind CSS foundation, this version transitions the **Notice** and **Event** sections from static data to dynamic API-driven rendering using the JavaScript **Fetch API**, React hooks (`useState`, `useEffect`), and a local **JSON Server** REST API.
 
-> All notices, programs, events and about-page content are **sample data** for demonstration only. They are not real YSSE announcements, programs, events or statistics.
+> All notices, programs, events, and about-page content are **sample data** for demonstration only. They are not real YSSE announcements, programs, events, or statistics.
 
 ## Features
 
-- Pages: Home, About, Notices, Programs, Program Details, Contact and a custom 404 page
-- Client-side routing with React Router DOM and a shared layout (`Outlet`)
-- Responsive navbar with active link states and a mobile menu
-- Home page with hero, About preview, Programs, Latest Notices, Upcoming Events, call to action and footer
-- Notices page with search, category filters, sorting and an empty state
-- Programs page with category filters, and a dynamic Program Details page (`/programs/:id`) with a not-found message
-- Contact form with controlled inputs, validation, error messages and a success message (frontend only: nothing is sent or stored)
-- Light and dark mode, subtle scroll and page-transition animations, a scroll progress bar and a back-to-top button
+- **Dynamic Notice Section**: Fetches structured notice data from `GET /notices`, displaying the latest notices on the Home page and the full searchable/filterable list on the Notices page (with category filtering, search by title/description, sorting, and Read More details).
+- **Dynamic Event Section**: Fetches structured event data from `GET /events`, displaying upcoming events on the Home page and the full Events section/page with Upcoming vs. Past status separation, category/status filters, and filter reset controls.
+- **Complete UI State Handling**: Dedicated conditional rendering for **Loading** (skeleton/spinner indicators), **Error** (user-friendly failure alerts with a working **Retry** button), and **Empty** states (clear feedback when no records or filter matches exist).
+- **Multi-Page Navigation**: Client-side routing with React Router DOM (`Home`, `About`, `Notices`, `Events`, `Programs`, `Program Details`, `Contact`, and a custom `404` page) using a shared `MainLayout`.
+- **Interactive UI & Theme**: Responsive navbar with mobile menu, light and dark mode toggle, scroll progress bar, back-to-top button, and smooth reveal animations.
 
 ## Technologies Used
 
-- React (Vite)
-- React Router DOM
-- Tailwind CSS v4 (with the `@tailwindcss/vite` plugin)
-- JavaScript (JSX)
+- **React 19** (Vite)
+- **React Router DOM**
+- **Tailwind CSS v4** (`@tailwindcss/vite`)
+- **JavaScript Fetch API** (`async/await`)
+- **JSON Server** (Mock REST API)
 
-## Tailwind CSS Notes
+## API Setup & Endpoints
 
-- Tailwind is loaded in `src/index.css` with `@import "tailwindcss";`
-- The project theme (colours, fonts and animations) is defined in the `@theme` block of `src/index.css`
-- Layouts use Flexbox and Grid utilities; responsiveness uses the `sm:`, `md:` and `lg:` prefixes
-- Hover, focus and dark-mode styles use the `hover:`, `focus:` and `dark:` variants
-- Shared components (Button, Badge, cards, section headings) keep the styling consistent across pages
+The application retrieves notice and event records via HTTP requests from a local JSON Server backed by `db.json` in the project root:
+
+- `GET http://localhost:3000/notices` — Returns all sample notice records
+- `GET http://localhost:3000/events` — Returns all sample event records
 
 ## Installation and Running
 
-1. Clone the repository:
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/rairai651/dispatch-board.git
    ```
-   git clone https://github.com/rairai651/react-tailwind-portal.git
+2. **Navigate into the project folder:**
+   ```bash
+   cd dispatch-board
    ```
-2. Go into the project folder:
-   ```
-   cd react-tailwind-portal
-   ```
-3. Install dependencies:
-   ```
+3. **Install dependencies:**
+   ```bash
    npm install
    ```
-4. Start the development server:
+4. **Start the mock REST API (Terminal 1):**
+   ```bash
+   npm run api
    ```
+   *(Or run `npx json-server db.json --port 3000` — the API will run at `http://localhost:3000`)*
+5. **Start the frontend development server (Terminal 2):**
+   ```bash
    npm run dev
    ```
-5. Open the local address shown in the terminal (usually http://localhost:5173).
+6. **Open the application:**
+   Open the local URL shown in your terminal (usually `http://localhost:5173`).
 
-To check a production build, run `npm run build`.
+To verify a production build, run `npm run build`.
 
 ## Project Structure
 
-```
-src/
-├── assets/       hero image
-├── components/   Navbar, Footer, Button, Badge, Icon, IconBadge, PageHeader,
-│                 SectionHeading, Band, ProgramCard, NoticeCard, EventCard,
-│                 FilterChip, EmptyState, ProgramArt, Reveal, Backdrop,
-│                 ScrollProgress, BackToTop
-├── data/         programs.js, notices.js, events.js, about.js
-├── hooks/        useInView.js
-├── layouts/      MainLayout.jsx
-├── pages/        Home, About, Notices, Programs, ProgramDetails, Contact, NotFound
-├── App.jsx       route definitions
-├── index.css     Tailwind import and theme
-└── main.jsx      entry point with BrowserRouter
+```text
+├── db.json             # Mock REST API database (notices and events)
+├── public/             # Static icons and favicon
+└── src/
+    ├── assets/         # Hero and visual assets
+    ├── components/     # Reusable UI & state components (NoticeCard, EventCard,
+    │                   # LoadingState, ErrorState, EmptyState, Navbar, Footer,
+    │                   # FilterChip, ProgramCard, Button, Badge, Reveal, etc.)
+    ├── data/           # Static reference data (programs, about)
+    ├── hooks/          # Custom hooks (useNotices, useEvents, useInView)
+    ├── layouts/        # Shared MainLayout with Outlet
+    ├── pages/          # Route pages (Home, About, Notices, Events, Programs,
+    │                   # ProgramDetails, Contact, NotFound)
+    ├── services/       # Fetch API service functions (api.js)
+    ├── utils/          # Helper utilities
+    ├── App.jsx         # Route definitions
+    ├── index.css       # Tailwind CSS v4 import and @theme tokens
+    └── main.jsx        # Application entry point with BrowserRouter
 ```
 
 ## Routes
@@ -77,6 +84,7 @@ src/
 | Home | `/` |
 | About | `/about` |
 | Notices | `/notices` |
+| Events | `/events` |
 | Programs | `/programs` |
 | Program Details | `/programs/:id` |
 | Contact | `/contact` |
@@ -84,4 +92,4 @@ src/
 
 ## Author
 
-Raisha Afroz, YSSE Internship, Week 8
+**Raisha Afroz** — YSSE Internship (IT Department – Web Development & CMS Wing), Week 9
